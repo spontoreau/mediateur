@@ -10,7 +10,7 @@ export type Middleware<TMessage extends Message = Message> = (
 const globalMiddlewares: Set<Middleware> = new Set();
 const messageMiddlewares: Map<string, ReadonlyArray<Middleware>> = new Map();
 const handlerMiddlewares: Map<
-  MessageHandler,
+  (data: never) => Promise<unknown>,
   ReadonlyArray<Middleware>
 > = new Map();
 
@@ -21,7 +21,7 @@ const createChain = <TMessage extends Message>(
   const middlewares = [
     ...globalMiddlewares,
     ...(messageMiddlewares.get(messageType) ?? []),
-    ...(handlerMiddlewares.get(handler as MessageHandler) ?? []),
+    ...(handlerMiddlewares.get(handler) ?? []),
   ];
 
   const chain = (): MessageHandler<TMessage> => {
@@ -54,9 +54,8 @@ const hasMiddlewares = <TMessage extends Message>(
   const hasGlobalMiddlewares = !!globalMiddlewares.size;
   const hasMessageMiddlewares = !!(messageMiddlewares.get(messageType) || [])
     .length;
-  const hasHandlerMiddlewares = !!(
-    handlerMiddlewares.get(handler as MessageHandler) || []
-  ).length;
+  const hasHandlerMiddlewares = !!(handlerMiddlewares.get(handler) || [])
+    .length;
 
   return hasGlobalMiddlewares || hasMessageMiddlewares || hasHandlerMiddlewares;
 };
@@ -109,10 +108,9 @@ const add = <TMessage extends Message>(options: AddOptions<TMessage>) => {
       ]);
     }
   } else if (isAddHandlerMiddlewaresOptions(options)) {
-    const middlewares =
-      handlerMiddlewares.get(options.handler as MessageHandler) ?? [];
+    const middlewares = handlerMiddlewares.get(options.handler) ?? [];
 
-    handlerMiddlewares.set(options.handler as MessageHandler, [
+    handlerMiddlewares.set(options.handler, [
       ...middlewares,
       ...(options.middlewares as ReadonlyArray<Middleware>),
     ]);

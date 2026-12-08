@@ -1,16 +1,20 @@
-import { afterEach, describe, it } from 'node:test';
+import { afterEach, before, describe, it } from 'node:test';
 import { type SinonSpy, fake } from 'sinon';
 import type { Message } from './message';
 import type { MessageHandler } from './messageHandler';
 import { clear, mediator } from './mediator';
 import { UnknownMessageError } from './errors/unknownMessage.error';
 import { MultipleHandlersError } from './errors/multipleHandlers.error';
-import { expect, should } from 'chai';
 import type { Middleware } from './middlewares';
 
-should();
+let expect: typeof import('chai').expect;
+
+const loadChai = async () => {
+  ({ expect } = await import('chai'));
+};
 
 describe('mediator.send', () => {
+  before(loadChai);
   afterEach(() => clear());
 
   it('should handle the message when sending it through the mediator', async () => {
@@ -48,7 +52,7 @@ describe('mediator.send', () => {
     };
 
     // Assert
-    (handler as SinonSpy).calledOnce.should.be.true;
+    expect((handler as SinonSpy).calledOnce).to.be.true;
     (handler as SinonSpy).calledOnceWith([expected]);
   });
 
@@ -67,7 +71,7 @@ describe('mediator.send', () => {
     const expected = [type1, type2, type3];
 
     // Assert
-    actual.should.be.deep.equal(expected);
+    expect(actual).to.be.deep.equal(expected);
   });
 
   it('should return registered metadata when getting metadata from mediator', async () => {
@@ -107,7 +111,7 @@ describe('mediator.send', () => {
       },
     ];
 
-    actualAllMetadata.should.deep.equal(expectedAllMetadata);
+    expect(actualAllMetadata).to.deep.equal(expectedAllMetadata);
   });
 
   it('should throw error when sending an unknown message through the mediator', async () => {
@@ -144,8 +148,8 @@ describe('mediator.send', () => {
     }
 
     // Assert
-    actual.should.be.instanceOf(UnknownMessageError);
-    actual.message.should.be.equal(
+    expect(actual).to.be.instanceOf(UnknownMessageError);
+    expect(actual.message).to.be.equal(
       `The message doesn't have any corresponding handler (MESSAGE_TYPE: CREATE_PERSON)`,
     );
   });
@@ -187,14 +191,15 @@ describe('mediator.send', () => {
     }
 
     // Assert
-    actual.should.be.instanceOf(MultipleHandlersError);
-    actual.message.should.be.equal(
+    expect(actual).to.be.instanceOf(MultipleHandlersError);
+    expect(actual.message).to.be.equal(
       'Multiple handlers are registred, use publish function instead (MESSAGE_TYPE: CREATE_PERSON)',
     );
   });
 });
 
 describe('mediator.publish', () => {
+  before(loadChai);
   afterEach(() => clear());
 
   it('should handle the message with each handlers when publishing it through the mediator', async () => {
@@ -235,10 +240,10 @@ describe('mediator.publish', () => {
     };
 
     // Assert
-    (handler1 as SinonSpy).calledOnce.should.be.true;
+    expect((handler1 as SinonSpy).calledOnce).to.be.true;
     (handler1 as SinonSpy).calledOnceWith([expected]);
 
-    (handler2 as SinonSpy).calledOnce.should.be.true;
+    expect((handler2 as SinonSpy).calledOnce).to.be.true;
     (handler2 as SinonSpy).calledOnceWith([expected]);
   });
 
@@ -276,14 +281,15 @@ describe('mediator.publish', () => {
     }
 
     // Assert
-    actual.should.be.instanceOf(UnknownMessageError);
-    actual.message.should.be.equal(
+    expect(actual).to.be.instanceOf(UnknownMessageError);
+    expect(actual.message).to.be.equal(
       `The message doesn't have any corresponding handler (MESSAGE_TYPE: CREATE_PERSON)`,
     );
   });
 });
 
 describe('mediator.use', () => {
+  before(loadChai);
   afterEach(() => clear());
 
   it('should execute global middlewares when sending it through the mediator', async () => {
@@ -328,8 +334,8 @@ describe('mediator.use', () => {
     await mediator.send<CreatePersonMessage>(message);
 
     // Assert
-    middleware.calledOnce.should.be.true;
-    middleware.getCall(0).args[0].should.be.deep.equal(message);
+    expect(middleware.calledOnce).to.be.true;
+    expect(middleware.getCall(0).args[0]).to.be.deep.equal(message);
   });
 
   it('should execute middlewares dedicated to a message type when sending it through the mediator', async () => {
@@ -381,10 +387,10 @@ describe('mediator.use', () => {
     await mediator.send<CreatePersonMessage>(message);
 
     // Assert
-    middleware1.calledOnce.should.be.true;
-    middleware1.getCall(0).args[0].should.be.deep.equal(message);
+    expect(middleware1.calledOnce).to.be.true;
+    expect(middleware1.getCall(0).args[0]).to.be.deep.equal(message);
 
-    middleware2.called.should.be.false;
+    expect(middleware2.called).to.be.false;
   });
 
   it('should execute a middleware dedicated to some message types when sending it through the mediator', async () => {
@@ -446,9 +452,13 @@ describe('mediator.use', () => {
     await mediator.send(message2);
 
     // Assert
-    (middleware as SinonSpy).callCount.should.be.equal(2);
-    (middleware as SinonSpy).getCall(0).args[0].should.be.deep.equal(message1);
-    (middleware as SinonSpy).getCall(1).args[0].should.be.deep.equal(message2);
+    expect((middleware as SinonSpy).callCount).to.be.equal(2);
+    expect((middleware as SinonSpy).getCall(0).args[0]).to.be.deep.equal(
+      message1,
+    );
+    expect((middleware as SinonSpy).getCall(1).args[0]).to.be.deep.equal(
+      message2,
+    );
   });
 
   it('should execute middlewares dedicated to a message handler when sending it through the mediator', async () => {
@@ -495,8 +505,8 @@ describe('mediator.use', () => {
     await mediator.send<CreatePersonMessage>(message);
 
     // Assert
-    middleware.calledOnce.should.be.true;
-    middleware.getCall(0).args[0].should.be.deep.equal(message);
+    expect(middleware.calledOnce).to.be.true;
+    expect(middleware.getCall(0).args[0]).to.be.deep.equal(message);
   });
 
   it('should execute global middlewares when publishing it through the mediator', async () => {
@@ -543,9 +553,9 @@ describe('mediator.use', () => {
     await mediator.publish<CreatePersonMessage>(message);
 
     // Assert
-    middleware.callCount.should.be.equal(2);
-    middleware.getCall(0).args[0].should.be.deep.equal(message);
-    middleware.getCall(1).args[0].should.be.deep.equal(message);
+    expect(middleware.callCount).to.be.equal(2);
+    expect(middleware.getCall(0).args[0]).to.be.deep.equal(message);
+    expect(middleware.getCall(1).args[0]).to.be.deep.equal(message);
   });
 
   it('should execute middlewares dedicated to a message type when publishing it through the mediator', async () => {
@@ -600,11 +610,11 @@ describe('mediator.use', () => {
     await mediator.publish<CreatePersonMessage>(message);
 
     // Assert
-    middleware1.callCount.should.be.equal(2);
-    middleware1.getCall(0).args[0].should.be.deep.equal(message);
-    middleware1.getCall(1).args[0].should.be.deep.equal(message);
+    expect(middleware1.callCount).to.be.equal(2);
+    expect(middleware1.getCall(0).args[0]).to.be.deep.equal(message);
+    expect(middleware1.getCall(1).args[0]).to.be.deep.equal(message);
 
-    middleware2.called.should.be.false;
+    expect(middleware2.called).to.be.false;
   });
 
   it('should execute middlewares dedicated to a message handler when publishing it through the mediator', async () => {
@@ -653,7 +663,7 @@ describe('mediator.use', () => {
     await mediator.publish<CreatePersonMessage>(message);
 
     // Assert
-    middleware.calledOnce.should.be.true;
-    middleware.getCall(0).args[0].should.be.deep.equal(message);
+    expect(middleware.calledOnce).to.be.true;
+    expect(middleware.getCall(0).args[0]).to.be.deep.equal(message);
   });
 });

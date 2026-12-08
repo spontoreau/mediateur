@@ -9,7 +9,7 @@
     "prebuild": "rimraf dist",
     "build": "tsc",
     "pretest": "npm run build",
-    "test": "node --test",
+    "test": "node --test \"dist/**/*.test.js\"",
     "format": "biome format --write ./src",
     "lint": "biome lint --write ./src"
   },
@@ -23,15 +23,15 @@
     "!/**/*.test.*"
   ],
   "devDependencies": {
-    "@biomejs/biome": "^2.3.13",
-    "@types/chai": "^4.3.20",
-    "@types/node": "^25.0.10",
-    "@types/sinon": "^21.0.0",
-    "chai": "^4.5.0",
+    "@biomejs/biome": "^2.6.10",
+    "@types/chai": "^5.2.3",
+    "@types/node": "^26.6.11",
+    "@types/sinon": "^22.0.2",
+    "chai": "^6.3.0",
     "husky": "^9.1.7",
-    "lint-staged": "^16.2.7",
-    "rimraf": "^6.1.2",
-    "sinon": "^21.0.1",
-    "typescript": "^5.9.3"
+    "lint-staged": "^17.7.0",
+    "rimraf": "^6.1.4",
+    "sinon": "^22.1.0",
+    "typescript": "^7.0.2"
   }
 }
