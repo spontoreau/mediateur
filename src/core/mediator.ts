@@ -6,7 +6,7 @@ import { UnknownMessageError } from './errors/unknownMessage.error';
 import { type AddOptions, middlewares } from './middlewares';
 import type { Metadata } from './metadata';
 
-const registry = new Map<string, Array<MessageHandler>>();
+const registry = new Map<string, Array<(data: never) => Promise<unknown>>>();
 const metadatas = new Map<string, Metadata>();
 
 const register = <TKey extends string, TMessage extends Message<TKey>>(
@@ -15,7 +15,7 @@ const register = <TKey extends string, TMessage extends Message<TKey>>(
   metadata: Metadata = {},
 ) => {
   const handlers = registry.get(messageType) ?? [];
-  registry.set(messageType, [...handlers, messageHandler as MessageHandler]);
+  registry.set(messageType, [...handlers, messageHandler]);
   const meta = metadatas.get(messageType);
   metadatas.set(messageType, {
     ...meta,
