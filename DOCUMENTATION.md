@@ -6,6 +6,16 @@ registered for a message type.
 
 Install with `npm install mediateur`.
 
+## Module compatibility
+
+Mediateur 1.0 and later use native ES modules. Import the public API from
+`mediateur` in a `.mjs` file or in a `.js` file within a package that sets
+`"type": "module"`. For TypeScript projects using Node's module resolution,
+use `.mts` or `.ts` within an ESM package.
+
+Version 0.3.0 is the last CommonJS release. Install it with
+`npm install mediateur@0.3.0` if you need to keep using `require()`.
+
 ## Messages and handlers
 
 A `Message<TType, TData, TResult>` has a string `type` and a `data` payload.

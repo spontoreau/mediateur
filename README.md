@@ -12,6 +12,10 @@ Start by installing the **mediateur** library in your project with the following
 npm i mediateur
 ```
 
+Starting with 1.0, mediateur is ESM-only. Use `import` from an ES module.
+If you still use CommonJS `require()`, install `mediateur@0.3.0`, the last
+CommonJS release.
+
 Register an async handler, then send a message to get a typed result.
 
 ```typescript

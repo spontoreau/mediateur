@@ -1,4 +1,4 @@
-import type { Message } from './message';
+import type { Message } from './message.js';
 
 /** The result type associated with a message. */
 export type MessageResult<TMessage extends Message> =

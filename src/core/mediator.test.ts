@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Message } from './message';
-import type { MessageHandler } from './messageHandler';
-import { clear, mediator } from './mediator';
-import { UnknownMessageError } from './errors/unknownMessage.error';
-import { MultipleHandlersError } from './errors/multipleHandlers.error';
-import type { Middleware } from './middlewares';
+import type { Message } from './message.js';
+import type { MessageHandler } from './messageHandler.js';
+import { clear, mediator } from './mediator.js';
+import { UnknownMessageError } from './errors/unknownMessage.error.js';
+import { MultipleHandlersError } from './errors/multipleHandlers.error.js';
+import type { Middleware } from './middlewares.js';
 
 describe('mediator.send', () => {
   afterEach(() => clear());
