@@ -34,8 +34,8 @@ const main = async () => {
 void main();
 ```
 
-See the [documentation](https://github.com/spontoreau/mediateur/wiki/documentation)
-for publishing messages and using middleware.
+See the [documentation](DOCUMENTATION.md) for dispatch, middleware, metadata,
+and the full API.
 
 ## Contributing
 
