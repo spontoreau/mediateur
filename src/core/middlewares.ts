@@ -2,6 +2,10 @@ import type { Message } from './message';
 import type { MessageHandler } from './messageHandler';
 import type { MessageResult } from './messageResult';
 
+/**
+ * Wraps one handler invocation. Receives the message envelope and a callback
+ * that advances to the next middleware or runs the handler.
+ */
 export type Middleware<TMessage extends Message = Message> = (
   message: TMessage,
   next: () => Promise<MessageResult<TMessage>>,
