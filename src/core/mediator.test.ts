@@ -265,6 +265,92 @@ describe('mediator.publish', () => {
 describe('mediator.use', () => {
   afterEach(() => clear());
 
+  it('should match a regular expression in message registration order', async () => {
+    const calls: string[] = [];
+    const record =
+      (name: string): Middleware =>
+      async (_message, next) => {
+        calls.push(name);
+        return next();
+      };
+    const handler: MessageHandler = async () => {
+      calls.push('handler');
+    };
+    mediator.register('USER_CREATED', handler);
+    mediator.register('USER_UPDATED', handler);
+    mediator.register('OTHER', handler);
+    mediator.use({
+      scope: 'message',
+      messageType: /^USER_/i,
+      middlewares: [record('prefix')],
+    });
+    mediator.use({
+      scope: 'message',
+      messageType: ['USER_CREATED', 'USER_UPDATED'],
+      middlewares: [record('exact')],
+    });
+    mediator.use({
+      scope: 'message',
+      messageType: /_CREATED$/,
+      middlewares: [record('suffix')],
+    });
+
+    await mediator.send({ type: 'USER_CREATED', data: {} });
+    expect(calls).toEqual(['prefix', 'exact', 'suffix', 'handler']);
+    calls.length = 0;
+    await mediator.send({ type: 'USER_UPDATED', data: {} });
+    expect(calls).toEqual(['prefix', 'exact', 'handler']);
+    calls.length = 0;
+    await mediator.send({ type: 'OTHER', data: {} });
+    expect(calls).toEqual(['handler']);
+  });
+
+  it('should apply a regular expression added after the first send', async () => {
+    const handler: MessageHandler = async () => {};
+    const middleware = vi.fn<Middleware>(async (_, next) => next());
+    mediator.register('USER', handler);
+    mediator.use({
+      scope: 'message',
+      messageType: 'OTHER',
+      middlewares: [middleware],
+    });
+
+    await mediator.send({ type: 'USER', data: {} });
+    mediator.use({
+      scope: 'message',
+      messageType: /USER/,
+      middlewares: [middleware],
+    });
+    await mediator.send({ type: 'USER', data: {} });
+    expect(middleware).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([/^USER/g, /USER/y])(
+    'should isolate regular expression state for %s',
+    async (pattern) => {
+      pattern.lastIndex = 2;
+      const middleware = vi.fn<Middleware>(async (_, next) => next());
+      const handler: MessageHandler = async () => {};
+      mediator.use({
+        scope: 'message',
+        messageType: pattern,
+        middlewares: [middleware],
+      });
+      mediator.register('USER', handler);
+      mediator.register('USER', handler);
+
+      await mediator.publish({ type: 'USER', data: {} });
+      await mediator.publish({ type: 'USER', data: {} });
+      expect(middleware).toHaveBeenCalledTimes(4);
+      expect(pattern.lastIndex).toBe(2);
+
+      clear();
+      mediator.register('USER', handler);
+      await mediator.send({ type: 'USER', data: {} });
+      expect(middleware).toHaveBeenCalledTimes(4);
+    },
+  );
+
   it('should execute global middlewares when sending it through the mediator', async () => {
     // Arrange
     const type = 'CREATE_PERSON';

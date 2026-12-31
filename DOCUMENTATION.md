@@ -124,7 +124,10 @@ console.log(
 ); // HELLO, ADA!
 ```
 
-A message scope accepts a single type string or an array of type strings.
+A message scope accepts a single type string, an array of type strings, or a
+regular expression. For example, `messageType: /^USER_/` matches both
+`USER_CREATED` and `USER_UPDATED`. Patterns are tested from the start of the
+type string without changing the caller's `lastIndex`.
 A handler scope matches the function reference passed to `register`.
 Registering the same middleware function twice at global scope adds it
 once. Registering it at different scopes can run it more than once for the
